@@ -1,0 +1,546 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package gestion_poisson;
+
+import java.awt.Dimension;
+import java.awt.Font;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.Map;
+import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
+import javax.swing.table.DefaultTableModel;
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfWriter;
+import com.itextpdf.layout.Document;
+import com.itextpdf.layout.element.Paragraph;
+import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.element.Cell;
+import com.itextpdf.layout.properties.TextAlignment;
+import javax.swing.JFileChooser;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+public class Commander extends javax.swing.JFrame {
+    Connection con;
+    PreparedStatement pst;
+    ResultSet rs;
+    /**
+     * Creates new form Commander
+     */
+    public Commander() {
+        initComponents();
+        fillComboBoxes();
+        Table();
+    }
+    
+    // ---------------Connection-------------------------------------------
+    public void Connecter(){
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            String url = "jdbc:mysql://localhost:3306/gestion_poissonerie";
+            String user = "Manuel";
+            String password ="$0326724373$";
+            con = (Connection) DriverManager.getConnection(url, user, password);
+            System.out.println("connexion est réussie");
+        }
+        catch(ClassNotFoundException | SQLException e){
+            JOptionPane.showMessageDialog(null, "Erreur de la connexion à la base de donnée");
+        }
+    }
+    
+    // -------------Tableau------------------------
+    public void Table(){
+        String[] colonnes = {"ID", "Client", "Produit", "Quantité", "Prix Total", "Date"};
+        DefaultTableModel model = new DefaultTableModel(null, colonnes);
+        try {
+            Connecter();
+            pst = con.prepareStatement(
+                "SELECT c.id, cl.nom AS client_nom, p.nom AS produit_nom, c.quantite, c.total, c.date_commande " +
+                "FROM commandes c " +
+                "JOIN clients cl ON c.client_id = cl.id " +
+                "JOIN produits p ON c.produit_id = p.id");
+            rs = pst.executeQuery();
+            while (rs.next()) {
+                String[] ligne = {
+                    rs.getString("id"),
+                    rs.getString("client_nom"),
+                    rs.getString("produit_nom"),
+                    rs.getString("quantite"),
+                    rs.getString("total"),
+                    rs.getString("date_commande")
+                };
+                model.addRow(ligne);
+            }
+            tableau.setModel(model);
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Erreur lors du chargement du tableau : " + e.getMessage());
+        } finally {
+            closeResources();
+        }
+    }
+    
+    
+    // -------------------Remplir les ComboBox------------------------
+    private void fillComboBoxes() {
+        try {
+            Connecter();
+            // Remplir combocli avec les noms des clients
+            pst = con.prepareStatement("SELECT id, nom FROM clients");
+            rs = pst.executeQuery();
+            combocli.removeAllItems();
+            while (rs.next()) {
+                combocli.addItem(rs.getString("nom"));
+            }
+
+            // Remplir produitscombo avec les noms des produits
+            pst = con.prepareStatement("SELECT id, nom FROM produits");
+            rs = pst.executeQuery();
+            produitscombo.removeAllItems();
+            while (rs.next()) {
+                produitscombo.addItem(rs.getString("nom"));
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Erreur lors du chargement des ComboBox : " + e.getMessage());
+        } finally {
+            closeResources();
+        }
+    }
+    
+    
+    // -------------------Fermer les ressources------------------------
+    private void closeResources() {
+        try {
+            if (rs != null) rs.close();
+            if (pst != null) pst.close();
+            if (con != null) con.close();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Erreur lors de la fermeture des ressources : " + e.getMessage());
+        }
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jPanel1 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        combocli = new javax.swing.JComboBox<>();
+        produitscombo = new javax.swing.JComboBox<>();
+        txtquantite = new javax.swing.JTextField();
+        jLabel5 = new javax.swing.JLabel();
+        txtrecherche = new javax.swing.JTextField();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tableau = new javax.swing.JTable();
+        btnpassecommande = new javax.swing.JButton();
+        btnfacture = new javax.swing.JButton();
+        jPanel2 = new javax.swing.JPanel();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jLabel1.setText("Commande clients");
+
+        jLabel2.setText("Clients :");
+
+        jLabel3.setText("Produits :");
+
+        jLabel4.setText("Quantiter :");
+
+        combocli.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                combocliActionPerformed(evt);
+            }
+        });
+
+        produitscombo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                produitscomboActionPerformed(evt);
+            }
+        });
+
+        txtquantite.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtquantiteActionPerformed(evt);
+            }
+        });
+
+        jLabel5.setText("Recherche :");
+
+        txtrecherche.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtrechercheActionPerformed(evt);
+            }
+        });
+
+        tableau.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+
+            }
+        ));
+        tableau.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tableauMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tableau);
+
+        btnpassecommande.setText("Passez commandes");
+        btnpassecommande.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnpassecommandeActionPerformed(evt);
+            }
+        });
+
+        btnfacture.setText("Facturer");
+        btnfacture.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnfactureActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 323, Short.MAX_VALUE)
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 216, Short.MAX_VALUE)
+        );
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addGroup(jPanel1Layout.createSequentialGroup()
+                                    .addGap(14, 14, 14)
+                                    .addComponent(btnpassecommande, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addGap(56, 56, 56)
+                                    .addComponent(btnfacture, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                                    .addComponent(txtrecherche, javax.swing.GroupLayout.PREFERRED_SIZE, 177, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addGap(141, 141, 141)))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGap(22, 22, 22)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 56, Short.MAX_VALUE)
+                                    .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addGap(18, 18, 18)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(combocli, 0, 165, Short.MAX_VALUE)
+                                    .addComponent(produitscombo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addGap(172, 172, 172)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addGroup(jPanel1Layout.createSequentialGroup()
+                                        .addGap(6, 6, 6)
+                                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(txtquantite, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 65, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                                .addGap(6, 6, 6)
+                                                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 65, javax.swing.GroupLayout.PREFERRED_SIZE)))))))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 1086, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(329, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jPanel2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGap(59, 59, 59)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                    .addComponent(jLabel2)
+                                    .addComponent(combocli, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(18, 18, 18)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                    .addComponent(jLabel3)
+                                    .addComponent(produitscombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGap(36, 36, 36)
+                                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(jLabel4)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtquantite, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(jLabel5)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtrecherche, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnpassecommande)
+                            .addComponent(btnfacture))))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 361, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void txtrechercheActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtrechercheActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtrechercheActionPerformed
+
+    private void combocliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_combocliActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_combocliActionPerformed
+
+    private void produitscomboActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_produitscomboActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_produitscomboActionPerformed
+
+    private void txtquantiteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtquantiteActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtquantiteActionPerformed
+
+    private void btnpassecommandeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnpassecommandeActionPerformed
+        try {
+            String clientName = (String) combocli.getSelectedItem();
+            String produitName = (String) produitscombo.getSelectedItem();
+            String quantiteStr = txtquantite.getText().trim();
+
+            if (clientName == null || produitName == null || quantiteStr.isEmpty()) {
+                JOptionPane.showMessageDialog(null, "Veuillez remplir tous les champs");
+                return;
+            }
+
+            int quantite;
+            try {
+                quantite = Integer.parseInt(quantiteStr);
+                if (quantite <= 0) {
+                    JOptionPane.showMessageDialog(null, "La quantité doit être un entier positif");
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(null, "La quantité doit être un nombre entier valide");
+                return;
+            }
+
+            Connecter();
+            pst = con.prepareStatement("SELECT id FROM clients WHERE nom = ?");
+            pst.setString(1, clientName);
+            rs = pst.executeQuery();
+            if (!rs.next()) {
+                JOptionPane.showMessageDialog(null, "Client non trouvé");
+                return;
+            }
+            String clientId = rs.getString("id");
+
+            pst = con.prepareStatement("SELECT id, quantite, prix_unitaire FROM produits WHERE nom = ?");
+            pst.setString(1, produitName);
+            rs = pst.executeQuery();
+            if (rs.next()) {
+                String produitId = rs.getString("id");
+                int stockDisponible = rs.getInt("quantite");
+                double prixUnitaire = rs.getDouble("prix_unitaire");
+                double total = quantite * prixUnitaire;
+
+                if (quantite > stockDisponible) {
+                    JOptionPane.showMessageDialog(null, "Quantité demandée supérieure au stock disponible");
+                    return;
+                }
+
+                pst = con.prepareStatement("INSERT INTO commandes (date_commande, client_id, produit_id, quantite, total) VALUES (CURDATE(), ?, ?, ?, ?)");
+                pst.setString(1, clientId);
+                pst.setString(2, produitId);
+                pst.setInt(3, quantite);
+                pst.setDouble(4, total);
+                pst.executeUpdate();
+
+                pst = con.prepareStatement("UPDATE produits SET quantite = quantite - ? WHERE id = ?");
+                pst.setInt(1, quantite);
+                pst.setString(2, produitId);
+                pst.executeUpdate();
+
+                JOptionPane.showMessageDialog(null, "Commande passée avec succès");
+                Table();
+                txtquantite.setText("");
+            } else {
+                JOptionPane.showMessageDialog(null, "Produit non trouvé");
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Erreur lors de la commande : " + e.getMessage());
+        } finally {
+            closeResources();
+        }
+    }//GEN-LAST:event_btnpassecommandeActionPerformed
+
+    private void btnfactureActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnfactureActionPerformed
+        if (selectedId == null) {
+        JOptionPane.showMessageDialog(null, "Veuillez sélectionner une commande dans le tableau");
+        return;
+    }
+    
+    // Open Facture window and pass the selected data
+    Facture facture = new Facture();
+    facture.setCommandeData(selectedId, selectedClient, selectedProduit, selectedQuantite, selectedPrixTotal);
+    facture.setVisible(true);
+    }//GEN-LAST:event_btnfactureActionPerformed
+
+    
+    
+    private String selectedId;
+private String selectedClient;
+private String selectedProduit;
+private String selectedQuantite;
+private String selectedPrixTotal;
+
+    
+    private void tableauMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableauMouseClicked
+        // TODO add your handling code here:
+        int selectedRow = tableau.getSelectedRow();
+    if (selectedRow != -1) {
+        DefaultTableModel model = (DefaultTableModel) tableau.getModel();
+        selectedId = model.getValueAt(selectedRow, 0).toString();
+        selectedClient = model.getValueAt(selectedRow, 1).toString();
+        selectedProduit = model.getValueAt(selectedRow, 2).toString();
+        selectedQuantite = model.getValueAt(selectedRow, 3).toString();
+        selectedPrixTotal = model.getValueAt(selectedRow, 4).toString();
+    }
+    }//GEN-LAST:event_tableauMouseClicked
+
+    
+    // -------------------Calculer les sommes par client et date------------------------
+    private void calculateTotals() {
+        try {
+            Connecter();
+            Map<String, Map<String, Double>> totalsByClientAndDate = new HashMap<>();
+            pst = con.prepareStatement(
+                "SELECT cl.nom, c.date_commande, SUM(c.total) as total " +
+                "FROM commandes c " +
+                "JOIN clients cl ON c.client_id = cl.id " +
+                "GROUP BY cl.nom, c.date_commande");
+            rs = pst.executeQuery();
+            while (rs.next()) {
+                String client = rs.getString("nom");
+                String date = rs.getString("date_commande");
+                double total = rs.getDouble("total");
+                totalsByClientAndDate.computeIfAbsent(client, k -> new HashMap<>()).put(date, total);
+            }
+
+            // Affichage dans un message ou autre interface
+            StringBuilder summary = new StringBuilder("Total par client et date:\n");
+            for (Map.Entry<String, Map<String, Double>> entry : totalsByClientAndDate.entrySet()) {
+                summary.append("Client: ").append(entry.getKey()).append("\n");
+                for (Map.Entry<String, Double> dateEntry : entry.getValue().entrySet()) {
+                    summary.append("  Date: ").append(dateEntry.getKey()).append(", Total: ").append(dateEntry.getValue()).append(" FCFA\n");
+                }
+            }
+            JOptionPane.showMessageDialog(this, summary.toString());
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Erreur lors du calcul des totaux : " + e.getMessage());
+        } finally {
+            closeResources();
+        }
+    }
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ClassNotFoundException ex) {
+            java.util.logging.Logger.getLogger(Commander.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (InstantiationException ex) {
+            java.util.logging.Logger.getLogger(Commander.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (IllegalAccessException ex) {
+            java.util.logging.Logger.getLogger(Commander.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
+            java.util.logging.Logger.getLogger(Commander.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new Commander().setVisible(true);
+            }
+        });
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnfacture;
+    private javax.swing.JButton btnpassecommande;
+    private javax.swing.JComboBox<String> combocli;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JComboBox<String> produitscombo;
+    private javax.swing.JTable tableau;
+    private javax.swing.JTextField txtquantite;
+    private javax.swing.JTextField txtrecherche;
+    // End of variables declaration//GEN-END:variables
+
+
+
+
+}
